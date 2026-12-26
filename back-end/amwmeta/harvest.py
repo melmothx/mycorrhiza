@@ -397,11 +397,16 @@ def iso_lang_code(code):
         return full_names.get(code.lower())
 
 def extract_oai_fields(rec, hostname, now):
-    full_data = rec.get_metadata()
-    record = extract_fields(full_data, hostname)
+    logger.debug(rec);
+    record = {}
+    if rec.deleted:
+        record['full_data'] = {}
+    else:
+        full_data = rec.get_metadata()
+        record = extract_fields(full_data, hostname)
+        record['full_data'] = full_data
     record['deleted'] = rec.deleted
     record['identifier'] = rec.header.identifier
-    record['full_data'] = full_data
     try:
         record['datestamp'] = datetime.fromisoformat(rec.header.datestamp)
     except ValueError:
